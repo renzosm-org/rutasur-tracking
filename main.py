@@ -15,7 +15,7 @@ RUTA_DATOS = Path(__file__).parent / "datos" / "envios.json"
 ENVIOS = json.loads(RUTA_DATOS.read_text(encoding="utf-8"))
 
 FORMATO_CODIGO = re.compile(r"(LIM|AQP|TRU)-\d{5}")
-MENSAJE_FORMATO = "Formato de código inválido."
+MENSAJE_FORMATO = "Formato de código inválido. Usa el prefijo de la ciudad y 5 dígitos, por ejemplo LIM-48213."
 HORA_PERU = timezone(timedelta(hours=-5))
 
 TRANSICIONES = {
