@@ -1,6 +1,7 @@
 """RutaSur Tracking: API de rastreo de envíos de RutaSur Courier (caso ficticio)."""
 
 import json
+import re
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -25,7 +26,6 @@ def consultar_envio(codigo: str):
         raise HTTPException(status_code=400, detail=MENSAJE_FORMATO)
     envio = ENVIOS.get(codigo)
     if envio is None:
-        mensaje = f"No encontramos un envío con el código {codigo}. Revisa el código einténtalo de nuevo."
-    raise HTTPException(status_code=404, detail=mensaje)
+        mensaje = f"No encontramos un envío con el código {codigo}. Revisa el código e inténtalo de nuevo."
+        raise HTTPException(status_code=404, detail=mensaje)
     return envio
-
