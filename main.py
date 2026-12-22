@@ -18,6 +18,14 @@ FORMATO_CODIGO = re.compile(r"(LIM|AQP|TRU)-\d{5}")
 MENSAJE_FORMATO = "Formato de código inválido."
 HORA_PERU = timezone(timedelta(hours=-5))
 
+TRANSICIONES = {
+    "Registrado": ["En almacén"],
+    "En almacén": ["En ruta"],
+    "En ruta": ["Entregado", "Incidencia"],
+    "Incidencia": ["En ruta"],
+    "Entregado": [],
+}
+
 
 class NuevoEvento(BaseModel):
     estado: Literal["Registrado", "En almacén", "En ruta", "Entregado", "Incidencia"]
@@ -46,6 +54,9 @@ def consultar_envio(codigo: str):
 @app.post("/envios/{codigo}/eventos", status_code=201)
 def registrar_evento(codigo: str, evento: NuevoEvento):
     envio = buscar_envio(codigo)
+    if evento.estado not in TRANSICIONES[envio["estado"]]:
+        mensaje = f"No se puede pasar de {envio['estado']} a {evento.estado}."
+        raise HTTPException(status_code=409, detail=mensaje)
     fecha = datetime.now(HORA_PERU).isoformat(timespec="seconds")
     envio["historial"].append({"estado": evento.estado, "fecha": fecha})
     envio["estado"] = evento.estado
